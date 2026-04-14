@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Google Reviews</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f7f7f7;
+  padding: 20px;
+}
+
+.reviews-container {
+  max-width: 1000px;
+  margin: auto;
+}
+
+.review-card {
+  background: #fff;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 10px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+
+.review-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.review-header img {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+}
+
+.name {
+  font-weight: bold;
+}
+
+.stars {
+  color: #f4b400;
+  margin: 5px 0;
+}
+
+.text {
+  font-size: 14px;
+  color: #444;
+}
+</style>
+</head>
+
+<body>
+
+<div class="reviews-container">
+  <h2>⭐ Google Reviews</h2>
+  <h2>
+  ⭐ Google Reviews 
+  (<span id="review-count"></span>) 
+  - ⭐ <span id="avg-rating"></span>/5
+</h2>
+  <div id="reviews"></div>
+</div>
+
+<script>
+const API_KEY = "AIzaSyC9nSPrXDZV0Eqcd8QEtOos00RjHWo5AAs";
+//const PLACE_ID = "ChIJz39g5SazbTkRn7QvA6sE0a8";
+const PLACE_ID = "ChIJg7Hdh1-1bTkRYJEzDQq9FdE";
+
+
+
+
+function initReviews() {
+  const service = new google.maps.places.PlacesService(document.createElement('div'));
+
+  service.getDetails({
+    placeId: PLACE_ID,
+    fields: ["reviews", "user_ratings_total", "rating"]
+  }, (place, status) => {
+    if (status === google.maps.places.PlacesServiceStatus.OK) {
+
+      // ✅ Set total reviews
+      document.getElementById("review-count").innerText = place.user_ratings_total;
+
+      // ✅ Set average rating
+      document.getElementById("avg-rating").innerText = place.rating;
+
+      renderReviews(place.reviews);
+
+    } else {
+      document.getElementById("reviews").innerHTML = "Failed to load reviews.";
+    }
+  });
+}
+function renderReviews(reviews) {
+  const container = document.getElementById("reviews");
+
+  reviews.slice(0, 6).forEach(r => {
+    const stars = "⭐".repeat(r.rating);
+
+    const div = document.createElement("div");
+    div.className = "review-card";
+
+    div.innerHTML = `
+      <div class="review-header">
+        <img src="${r.profile_photo_url}" />
+        <div>
+          <div class="name">${r.author_name}</div>
+          <div class="stars">${stars}</div>
+        </div>
+      </div>
+      <div class="text">${r.text}</div>
+    `;
+
+    container.appendChild(div);
+  });
+}
+</script>
+
+<script async
+src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC9nSPrXDZV0Eqcd8QEtOos00RjHWo5AAs&libraries=places&callback=initReviews">
+</script>
+
+</body>
+</html>
